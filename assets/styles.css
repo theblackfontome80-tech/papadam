@@ -804,3 +804,15 @@ body.intro-running { overflow: hidden; }
 /* ---------- Commande WhatsApp ---------- */
 .order-opt--wa .order-opt__icon { background: #25d366; color: #fff; }
 .order-opt--wa:hover { border-color: #1da851; }
+
+/* ---------- Nouveau logo Papadam ---------- */
+.brand__logo { display: block; width: auto; height: 54px; flex: none; transition: transform .8s var(--ease); }
+.brand:hover .brand__logo { transform: rotate(-4deg) scale(1.04); }
+.loader__logo { display: block; width: min(260px, 62vw); height: auto; animation: logoPulse 1.4s ease-in-out infinite alternate; }
+@keyframes logoPulse { from { transform: scale(.96); } to { transform: scale(1.04); } }
+.hero__seal-core { display: block; width: 64%; line-height: 0; }
+.hero__seal-core img { display: block; width: 100%; height: auto; }
+.footer__word { line-height: 0; }
+.footer__logo { display: block; width: clamp(200px, 30vw, 380px); height: auto; }
+@media (max-width: 760px) { .brand__logo { height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .loader__logo { animation: none; } }

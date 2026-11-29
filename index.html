@@ -22,8 +22,8 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="icon" href="/assets/favicon.webp" type="image/webp">
-  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="icon" href="/assets/favicon.webp?v=2" type="image/webp">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
   <link rel="manifest" href="/site.webmanifest">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,7 +39,7 @@
       text-align: center;
     }
     .choose__brand { display: grid; justify-items: center; gap: 10px; }
-    .choose__seal { width: 78px; height: 78px; animation: choose-spin 1.2s var(--ease) both; }
+    .choose__seal { width: 150px; height: auto; animation: choose-spin 1.2s var(--ease) both; }
     .choose__name { font: 400 2.1rem/1 var(--f-script); color: var(--ink); }
     .choose__head { margin-top: clamp(22px, 4vh, 40px); max-width: 720px; }
     .choose__head .kicker { justify-content: center; }
@@ -100,14 +100,14 @@
     .choose__foot a { color: inherit; }
 
     @keyframes choose-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
-    @keyframes choose-spin { from { opacity: 0; transform: rotate(-90deg) scale(.8); } to { opacity: 1; transform: none; } }
+    @keyframes choose-spin { from { opacity: 0; transform: translateY(10px) scale(.9); } to { opacity: 1; transform: none; } }
     @media (max-width: 720px) {
       .picks { grid-template-columns: 1fr; }
       .pick__media { aspect-ratio: 16 / 9; }
     }
     /* --- Version compacte : le choix est visible dès l'arrivée, sans défiler --- */
     .choose { padding-top: clamp(16px, 3vh, 32px); }
-    .choose__seal { width: 58px; height: 58px; }
+    .choose__seal { width: 116px; }
     .choose__head { margin-top: clamp(10px, 2vh, 18px); max-width: 860px; }
     .choose__title { margin-top: 8px; font-size: clamp(2rem, 4.2vw, 3.4rem); }
     .choose__lead { margin-top: 8px; font-size: 1rem; }
@@ -123,7 +123,7 @@
     .choose__lead { max-width: 44em; }
     @media (min-width: 721px) { .pick__media { aspect-ratio: 16 / 6.2; } }
     @media (max-width: 720px) {
-      .choose__seal { width: 46px; height: 46px; }
+      .choose__seal { width: 96px; }
       .choose__head .kicker { display: none; }
       .choose__title { font-size: 1.9rem; }
       .choose__lead { font-size: .9rem; line-height: 1.45; }
@@ -147,15 +147,7 @@
 <body>
   <main class="choose">
     <div class="choose__brand">
-      <svg class="choose__seal" viewBox="0 0 120 120" role="img" aria-label="Papadam Food">
-        <circle cx="60" cy="60" r="58" fill="#17120e"/>
-        <circle cx="60" cy="60" r="50" fill="none" stroke="#f4ecdd" stroke-width="1.2" opacity=".55"/>
-        <defs><path id="logo-ring" d="M60,60 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0"/></defs>
-        <text font-family="Manrope, sans-serif" font-size="8.6" font-weight="700" letter-spacing="2.6" fill="#f4ecdd"><textPath href="#logo-ring" startOffset="3%">BEST CHOICE · BEST TASTE ·</textPath></text>
-        <circle cx="60" cy="60" r="31" fill="#f4ecdd"/>
-        <text x="60" y="64" text-anchor="middle" font-family="'Kaushan Script', cursive" font-size="17" fill="#17120e">Papadam</text>
-        <text x="60" y="76" text-anchor="middle" font-family="Manrope, sans-serif" font-weight="700" font-size="6.4" letter-spacing="2.4" fill="#b8541f">FOOD</text>
-      </svg>
+      <img class="choose__seal" src="/assets/img/logo-papadam-240.webp" srcset="/assets/img/logo-papadam-240.webp 240w, /assets/img/logo-papadam-480.webp 480w" sizes="150px" width="240" height="156" alt="Papadam">
     </div>
 
     <header class="choose__head">

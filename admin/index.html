@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Backstage Papadam</title>
   <meta name="theme-color" content="#17120e">
-  <link rel="icon" href="/assets/favicon.webp" type="image/webp">
+  <link rel="icon" href="/assets/favicon.webp?v=2" type="image/webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..700&family=Manrope:wght@400;500;600;700&family=Kaushan+Script&display=swap">
@@ -30,7 +30,7 @@
     /* Connexion */
     .login { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 24px 16px; }
     .login__card { width: 100%; max-width: 380px; background: var(--paper); border: 1px solid var(--line); border-radius: 26px; padding: 30px 24px; text-align: center; box-shadow: 0 20px 50px -24px rgba(23,18,14,.35); }
-    .login__seal { width: 64px; height: 64px; margin: 0 auto 12px; }
+    .login__seal { display: block; width: 150px; height: auto; margin: 0 auto 10px; }
     .login h1 { margin: 0; font: 650 1.9rem/1.1 var(--f-display); color: var(--ink); }
     .login p { margin: 8px 0 22px; color: var(--muted); font-size: .95rem; }
     .field-label { display: block; text-align: left; font-weight: 700; font-size: .85rem; margin-bottom: 6px; }
@@ -124,12 +124,7 @@
   <!-- ============ CONNEXION ============ -->
   <section class="login" data-login hidden>
     <form class="login__card" data-login-form>
-      <svg class="login__seal" viewBox="0 0 120 120" aria-hidden="true">
-        <circle cx="60" cy="60" r="58" fill="#17120e"/>
-        <circle cx="60" cy="60" r="31" fill="#f4ecdd"/>
-        <text x="60" y="64" text-anchor="middle" font-family="'Kaushan Script', cursive" font-size="17" fill="#17120e">Papadam</text>
-        <text x="60" y="76" text-anchor="middle" font-family="Manrope, sans-serif" font-weight="700" font-size="6.4" letter-spacing="2.4" fill="#b8541f">FOOD</text>
-      </svg>
+      <img class="login__seal" src="/assets/img/logo-papadam-240.webp" srcset="/assets/img/logo-papadam-240.webp 240w, /assets/img/logo-papadam-480.webp 480w" sizes="150px" width="240" height="156" alt="">
       <h1>Backstage</h1>
       <p>Modifier le menu du site Papadam</p>
       <label class="field-label" for="pw">Mot de passe</label>
