@@ -34,7 +34,7 @@
       <p class="dish__price"><span>${fmt(item.price)}</span> DT</p>
     </div>
     ${item.desc ? `<p class="dish__desc">${esc(item.desc)}</p>` : ''}
-    <button class="dish__order" type="button" data-order data-item="${esc(item.name)}" data-price="${esc(price)}">Commander<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    <button class="dish__order" type="button" data-add data-item="${esc(item.name)}" data-price="${esc(price)}" aria-label="Ajouter ${esc(item.name)} au panier">Ajouter<span class="dish__plus" aria-hidden="true">+</span></button>
   </div>
 </li>`;
   }
@@ -93,7 +93,7 @@
     if (signature) {
       const span = document.querySelector('.spot__price span');
       if (span) span.textContent = fmt(signature.price);
-      const btn = document.querySelector('.spot__buy [data-order]');
+      const btn = document.querySelector('.spot__buy [data-add]');
       if (btn) { btn.dataset.item = signature.name; btn.dataset.price = `${fmt(signature.price)} DT`; }
     }
 
