@@ -871,3 +871,7 @@ body.intro-running { overflow: hidden; }
   .cart__line { grid-column: 1 / -1; text-align: left; margin-top: -6px; min-width: 0; font-size: .9rem; }
 }
 @media (prefers-reduced-motion: reduce) { .cart-fab, .cart-fab.is-bump { animation: none; } }
+
+/* Badge du hero : nouveau logo */
+.hero__seal--logo { background: var(--paper); box-shadow: var(--shadow-lg); border: 3px solid var(--mustard); }
+.hero__seal--logo img { display: block; width: 80%; height: auto; transform: rotate(-6deg); }
