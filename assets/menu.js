@@ -10,8 +10,8 @@
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = (n) => Number(n).toFixed(3).replace('.', ',');
-  // Promo (-10, -15 ou -20 %) choisie dans le backstage
-  const promoOf = (item) => ([10, 15, 20].includes(item.promo) ? item.promo : 0);
+  // Promo (de 1 à 50 %) choisie dans le backstage
+  const promoOf = (item) => (Number.isInteger(item.promo) && item.promo >= 1 && item.promo <= 50 ? item.promo : 0);
   const finalPrice = (item) => { const p = promoOf(item); return p ? Math.round(item.price * (100 - p) * 10) / 1000 : Number(item.price); };
   const SIZES = '(max-width: 640px) 92vw, (max-width: 1100px) 45vw, 360px';
 

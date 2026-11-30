@@ -102,6 +102,9 @@
     .promo__label { font-weight: 800; font-size: .85rem; margin-right: 4px; }
     .promo__btn { padding: 8px 12px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font-weight: 800; font-size: .88rem; }
     .promo__btn[aria-pressed="true"] { background: #e0533f; border-color: #e0533f; color: #fff; }
+    .promo__other { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: .85rem; }
+    .promo__other .input { width: 64px; padding: 7px 8px; font-weight: 800; text-align: center; border-radius: 999px; }
+    .promo__err { color: #b3261e; }
     .promo__new { flex-basis: 100%; margin: 2px 0 0; font-size: .88rem; font-weight: 600; color: #b3261e; }
     .promo__new s { color: var(--muted); font-weight: 500; }
     .item__actions { display: flex; flex-wrap: wrap; gap: 6px; border-top: 1px dashed var(--line); padding-top: 10px; }
@@ -351,16 +354,30 @@
         ${src ? `<img src="${esc(src)}" alt="">` : '<span class="photo__empty">📷</span>'}<span>${src ? 'Changer' : 'Ajouter'}</span></button>`;
     }
 
-    const PROMOS = [10, 15, 20];
+    // Promo : n'importe quel pourcentage entier de 1 à 50 %
+    const PROMOS = [10, 15, 20, 25, 30, 50];
+    const PROMO_MAX = 50;
+    const validPromo = (v) => Number.isInteger(v) && v >= 1 && v <= PROMO_MAX;
     const promoPrice = (p, pct) => Math.round(p * (100 - pct) * 10) / 1000;
+    const promoNew = (item) => (validPromo(item.promo) && item.price > 0
+      ? `Prix affiché : <s>${fmtPrice(item.price)}</s> → <strong>${fmtPrice(promoPrice(item.price, item.promo))} DT</strong>` : '');
     function promoHtml(item) {
-      const pct = PROMOS.includes(item.promo) ? item.promo : 0;
+      const pct = validPromo(item.promo) ? item.promo : 0;
       return `<div class="promo${pct ? ' is-on' : ''}" role="group" aria-label="Promotion">
           <span class="promo__label">🏷️ Promo</span>
           <button class="promo__btn" type="button" data-act="promo" data-v="0" aria-pressed="${!pct}">Aucune</button>
           ${PROMOS.map((v) => `<button class="promo__btn" type="button" data-act="promo" data-v="${v}" aria-pressed="${pct === v}">−${v} %</button>`).join('')}
-          ${pct && item.price > 0 ? `<p class="promo__new">Prix affiché : <s>${fmtPrice(item.price)}</s> → <strong>${fmtPrice(promoPrice(item.price, pct))} DT</strong></p>` : ''}
+          <label class="promo__other">Autre : −<input class="input" type="number" inputmode="numeric" min="1" max="${PROMO_MAX}" step="1" value="${pct || ''}" placeholder="…" aria-label="Pourcentage de promo (1 à ${PROMO_MAX})" data-f="promo"> %</label>
+          <p class="promo__new" data-promo-new>${promoNew(item)}</p>
         </div>`;
+    }
+    // Met à jour la promo sans redessiner (le champ garde le curseur)
+    function refreshPromo(li, item, err) {
+      const box = li.querySelector('.promo');
+      const pct = validPromo(item.promo) ? item.promo : 0;
+      box.classList.toggle('is-on', !!pct);
+      box.querySelectorAll('[data-act="promo"]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === pct)));
+      box.querySelector('[data-promo-new]').innerHTML = err ? `<span class="promo__err">${err}</span>` : promoNew(item);
     }
 
     function itemHtml(item, i, n, drinks) {
@@ -461,6 +478,15 @@
         const v = parsePrice(e.target.value);
         e.target.setCustomValidity(Number.isFinite(v) ? '' : 'Prix invalide');
         if (Number.isFinite(v)) item.price = v;
+      } else if (f === 'promo') {
+        const raw = e.target.value.trim();
+        const v = Number(raw);
+        let err = '';
+        if (!raw) delete item.promo;
+        else if (validPromo(v)) item.promo = v;
+        else { delete item.promo; err = `Choisissez un nombre entier entre 1 et ${PROMO_MAX} %.`; }
+        e.target.setCustomValidity(err);
+        refreshPromo(li, item, err);
       } else if (f === 'badge') {
         if (e.target.value.trim()) item.badge = e.target.value; else delete item.badge;
       } else {
@@ -471,13 +497,21 @@
     });
     // Remet le prix au bon format en sortant du champ
     $('[data-editor]').addEventListener('focusout', (e) => {
+      if (e.target.dataset.f === 'promo') {
+        const li = e.target.closest('[data-id]');
+        const item = cat().items.find((i) => i.id === li.dataset.id);
+        e.target.value = validPromo(item.promo) ? item.promo : '';
+        e.target.setCustomValidity('');
+        refreshPromo(li, item);
+        return;
+      }
       if (e.target.dataset.f !== 'price') return;
       const li = e.target.closest('[data-id]');
       const item = cat().items.find((i) => i.id === li.dataset.id);
       e.target.value = fmtPrice(item.price);
       e.target.setCustomValidity('');
       const pr = li.querySelector('.promo');
-      if (pr) pr.outerHTML = promoHtml(item);
+      if (pr) refreshPromo(li, item);
     });
 
     $('[data-editor]').addEventListener('click', (e) => {
@@ -515,7 +549,7 @@
       const act = btn.dataset.act;
       if (act === 'up' && i > 0) [c.items[i - 1], c.items[i]] = [c.items[i], c.items[i - 1]];
       else if (act === 'down' && i < c.items.length - 1) [c.items[i + 1], c.items[i]] = [c.items[i], c.items[i + 1]];
-      else if (act === 'promo') { const v = Number(btn.dataset.v); if (PROMOS.includes(v)) item.promo = v; else delete item.promo; }
+      else if (act === 'promo') { const v = Number(btn.dataset.v); if (validPromo(v)) item.promo = v; else delete item.promo; }
       else if (act === 'featured') { if (item.featured) delete item.featured; else item.featured = true; }
       else if (act === 'nophoto') { if (!confirm('Retirer la photo de cet article ?')) return; delete item.img; }
       else if (act === 'delete') {

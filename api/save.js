@@ -95,7 +95,8 @@ function cleanMenu(menu) {
       if (badge) item.badge = badge;
       if (['water', 'can', 'naan'].includes(i.glyph)) item.glyph = i.glyph;
       if (i.featured) item.featured = true;
-      if ([10, 15, 20].includes(Number(i.promo))) item.promo = Number(i.promo);
+      const promo = Number(i.promo);
+      if (Number.isInteger(promo) && promo >= 1 && promo <= 50) item.promo = promo; // promo de 1 à 50 % maximum
       if (i.img && IMG_SRC.test(i.img.src || '')) {
         item.img = { src: i.img.src };
         if (typeof i.img.srcset === 'string' && SRCSET.test(i.img.srcset)) item.img.srcset = i.img.srcset;
