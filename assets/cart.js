@@ -133,8 +133,8 @@
   }
 
   let toastTimer;
-  function toast(text) {
-    toastEl.innerHTML = `${esc(text)} <button type="button" data-cart-open>Voir le panier</button>`;
+  function toast(text, withBtn = true) {
+    toastEl.innerHTML = esc(text) + (withBtn ? ' <button type="button" data-cart-open>Voir le panier</button>' : '');
     toastEl.classList.add('is-on');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove('is-on'), 2600);
@@ -162,13 +162,17 @@
       return;
     }
     if (e.target.closest('[data-cart-open]')) { e.preventDefault(); toastEl.classList.remove('is-on'); openCart(); return; }
-    // « Commander » (en-tête, barre mobile…) : s'il y a un panier, on l'ouvre
+    // « Commander » (en-tête, barre mobile…) : panier plein → on l'ouvre ; panier vide → on va au menu.
+    // Seul « Toutes les options de commande » (data-order-all) ouvre encore la fenêtre WhatsApp / appel.
     const order = e.target.closest('[data-order]');
-    if (order && count() > 0) {
+    if (order && (count() > 0 || !order.hasAttribute('data-order-all'))) {
       e.preventDefault(); e.stopImmediatePropagation();
       const burger = document.querySelector('[data-burger]');
       if (document.body.classList.contains('menu-open') && burger) burger.click(); // referme le menu mobile
-      openCart();
+      if (count() > 0) { openCart(); return; }
+      const menu = document.getElementById('menu');
+      if (menu) menu.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => toast('Choisissez vos plats puis « Ajouter »', false), 400);
     }
   }, true);
 
