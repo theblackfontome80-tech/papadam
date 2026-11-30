@@ -10,6 +10,9 @@
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = (n) => Number(n).toFixed(3).replace('.', ',');
+  // Promo (-10, -15 ou -20 %) choisie dans le backstage
+  const promoOf = (item) => ([10, 15, 20].includes(item.promo) ? item.promo : 0);
+  const finalPrice = (item) => { const p = promoOf(item); return p ? Math.round(item.price * (100 - p) * 10) / 1000 : Number(item.price); };
   const SIZES = '(max-width: 640px) 92vw, (max-width: 1100px) 45vw, 360px';
 
   function media(item, drinks) {
@@ -24,17 +27,18 @@
   }
 
   function dish(item, i, drinks) {
-    const price = `${fmt(item.price)} DT`;
-    return `<li class="dish${drinks ? ' dish--drink' : ''}" style="--i:${i}">
+    const promo = promoOf(item);
+    const price = `${fmt(finalPrice(item))} DT`;
+    return `<li class="dish${drinks ? ' dish--drink' : ''}${promo ? ' dish--promo' : ''}" style="--i:${i}">
   ${media(item, drinks)}
-  ${item.badge ? `<span class="dish__badge">${esc(item.badge)}</span>` : ''}
+  ${promo || item.badge ? `<div class="dish__badges">${promo ? `<span class="dish__badge dish__badge--promo">−${promo} %</span>` : ''}${item.badge ? `<span class="dish__badge">${esc(item.badge)}</span>` : ''}</div>` : ''}
   <div class="dish__body">
     <div class="dish__top">
       <h3 class="dish__name">${esc(item.name)}</h3>
-      <p class="dish__price"><span>${fmt(item.price)}</span> DT</p>
+      <p class="dish__price">${promo ? `<s aria-label="Ancien prix">${fmt(item.price)}</s>` : ''}<span>${fmt(finalPrice(item))}</span> DT</p>
     </div>
     ${item.desc ? `<p class="dish__desc">${esc(item.desc)}</p>` : ''}
-    <button class="dish__order" type="button" data-add data-item="${esc(item.name)}" data-price="${esc(price)}" aria-label="Ajouter ${esc(item.name)} au panier">Ajouter<span class="dish__plus" aria-hidden="true">+</span></button>
+    <button class="dish__order" type="button" data-add data-item="${esc(item.name)}" data-price="${esc(price)}"${promo ? ` data-promo="${promo}"` : ''} aria-label="Ajouter ${esc(item.name)} au panier">Ajouter<span class="dish__plus" aria-hidden="true">+</span></button>
   </div>
 </li>`;
   }
@@ -91,10 +95,11 @@
     // Prix du Plat Papadam dans la section « signature »
     const signature = cats.flatMap((c) => c.items).find((i) => i.id === 'plat-papadam');
     if (signature) {
-      const span = document.querySelector('.spot__price span');
-      if (span) span.textContent = fmt(signature.price);
+      const sp = document.querySelector('.spot__price');
+      const pr = promoOf(signature);
+      if (sp) sp.innerHTML = `${pr ? `<s aria-label="Ancien prix">${fmt(signature.price)}</s> <em class="spot__promo">−${pr} %</em><br>` : ''}<span>${fmt(finalPrice(signature))}</span> DT`;
       const btn = document.querySelector('.spot__buy [data-add]');
-      if (btn) { btn.dataset.item = signature.name; btn.dataset.price = `${fmt(signature.price)} DT`; }
+      if (btn) { btn.dataset.item = signature.name; btn.dataset.price = `${fmt(finalPrice(signature))} DT`; if (pr) btn.dataset.promo = pr; else delete btn.dataset.promo; }
     }
 
     // Données Google (menu et prix)
@@ -108,7 +113,7 @@
             '@type': 'MenuSection', name: c.name,
             hasMenuItem: c.items.map((i) => ({
               '@type': 'MenuItem', name: i.name, description: i.desc || undefined,
-              offers: { '@type': 'Offer', price: Number(i.price).toFixed(3), priceCurrency: 'TND' },
+              offers: { '@type': 'Offer', price: finalPrice(i).toFixed(3), priceCurrency: 'TND' },
             })),
           })),
         };

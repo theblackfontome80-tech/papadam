@@ -152,7 +152,8 @@
     const addBtn = e.target.closest('[data-add]');
     if (addBtn) {
       e.preventDefault();
-      const name = addBtn.dataset.item;
+      const promo = [10, 15, 20].includes(+addBtn.dataset.promo) ? +addBtn.dataset.promo : 0;
+      const name = addBtn.dataset.item && (promo ? `${addBtn.dataset.item} (promo −${promo} %)` : addBtn.dataset.item);
       if (!name) return;
       add(name, parsePrice(addBtn.dataset.price));
       addBtn.classList.add('is-added');
