@@ -8,6 +8,13 @@
   const menuSection = document.getElementById('menu');
   if (!menuSection) return;
 
+  // Le menu (prix, promos, photos) est enregistré par le backstage sur Vercel.
+  // Si le site est hébergé ailleurs (ex. OVH), on va le chercher là-bas.
+  const BACKSTAGE = 'https://papadam.vercel.app';
+  const ORIGIN = /^(papadam\.vercel\.app|papadam\.rayantriki\.com|localhost|127\.0\.0\.1)$/.test(location.hostname) ? '' : BACKSTAGE;
+  // Les photos ajoutées depuis le backstage (/media/…) n'existent que sur Vercel
+  const abs = (u) => (ORIGIN && /^\/media\//.test(u) ? ORIGIN + u : u);
+  const absSet = (set) => String(set).split(',').map((p) => { const [u, w] = p.trim().split(/\s+/); return `${abs(u)} ${w || ''}`.trim(); }).join(', ');
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = (n) => Number(n).toFixed(3).replace('.', ',');
   // Promo (de 1 à 50 %) choisie dans le backstage
@@ -18,9 +25,9 @@
   function media(item, drinks) {
     const img = item.img;
     if (img && img.src) {
-      const srcset = img.srcset ? ` srcset="${esc(img.srcset)}" sizes="${SIZES}"` : '';
+      const srcset = img.srcset ? ` srcset="${esc(absSet(img.srcset))}" sizes="${SIZES}"` : '';
       const dims = img.w && img.h ? ` width="${+img.w}" height="${+img.h}"` : '';
-      return `<figure class="dish__media"><img src="${esc(img.src)}"${srcset}${dims} alt="${esc(item.name)}" loading="lazy" decoding="async"></figure>`;
+      return `<figure class="dish__media"><img src="${esc(abs(img.src))}"${srcset}${dims} alt="${esc(item.name)}" loading="lazy" decoding="async"></figure>`;
     }
     const glyph = item.glyph || (drinks ? 'can' : 'naan');
     return `<div class="dish__media dish__media--glyph" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#i-${esc(glyph)}"/></svg></div>`;
@@ -126,7 +133,7 @@
 
   // Chaque resto a son menu : /data/menu-sahloul.json ou /data/menu-khezama.json
   const site = (location.pathname.match(/^\/(sahloul|khezama)(\/|$)/) || [])[1];
-  const get = (file) => fetch(`/data/${file}?t=${Date.now()}`, { cache: 'no-store' })
+  const get = (file) => fetch(`${ORIGIN}/data/${file}?t=${Date.now()}`, { cache: 'no-store' })
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
   (site ? get(`menu-${site}.json`).catch(() => get('menu.json')) : get('menu.json'))
     .then(render)
